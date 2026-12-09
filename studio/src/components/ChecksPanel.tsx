@@ -39,11 +39,28 @@ export const ChecksPanel: React.FC<ChecksPanelProps> = ({ issues, onSelectIssue 
                 key={`${issue.severity}-${issue.field || ''}-${issue.line || 0}-${idx}`}
                 data-clickable={clickable ? 'true' : undefined}
                 data-line={issue.line}
-                onClick={() => clickable && onSelectIssue(issue)}
               >
-                <span className="sev">{issue.severity === 'error' ? '●' : '▲'}</span>
-                <span>{issue.message}</span>
-                <span className="loc">{loc}</span>
+                {clickable ? (
+                  <button
+                    type="button"
+                    className="lint-row-btn"
+                    onClick={() => onSelectIssue(issue)}
+                  >
+                    <span className="sev" aria-hidden="true">
+                      {issue.severity === 'error' ? '●' : '▲'}
+                    </span>
+                    <span>{issue.message}</span>
+                    <span className="loc">{loc}</span>
+                  </button>
+                ) : (
+                  <>
+                    <span className="sev" aria-hidden="true">
+                      {issue.severity === 'error' ? '●' : '▲'}
+                    </span>
+                    <span>{issue.message}</span>
+                    <span className="loc">{loc}</span>
+                  </>
+                )}
               </li>
             );
           })
