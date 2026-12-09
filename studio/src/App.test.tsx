@@ -185,6 +185,98 @@ describe('Blog Studio utilities & components', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('renders ChecksPanel clickable rows as native buttons and keeps non-clickable rows non-interactive', () => {
+    const issues: Issue[] = [
+      { severity: 'error', field: 'topic', message: 'topic must be one of ...' },
+      { severity: 'warning', line: 12, message: 'Italics are not supported' },
+      { severity: 'warning', message: 'General informational notice' },
+    ];
+    const onSelect = vi.fn();
+    render(<ChecksPanel issues={issues} onSelectIssue={onSelect} />);
+
+    const topicBtn = screen.getByRole('button', { name: /topic must be one of \.\.\./i });
+    const lineBtn = screen.getByRole('button', { name: /Italics are not supported/i });
+    expect(topicBtn).toHaveAttribute('type', 'button');
+    expect(lineBtn).toHaveAttribute('type', 'button');
+
+    // Non-clickable issue is not rendered as a button
+    expect(
+      screen.queryByRole('button', { name: /General informational notice/i }),
+    ).not.toBeInTheDocument();
+
+    topicBtn.focus();
+    expect(document.activeElement).toBe(topicBtn);
+    fireEvent.click(topicBtn);
+    expect(onSelect).toHaveBeenCalledWith(issues[0]);
+  });
+
+  it('renders PublishDialog as a native <dialog open> with aria-labelledby, blocks Escape while publishing, and restores focus', () => {
+    const plan: PublishPlan = {
+      key: 'my-post',
+      path: 'content/posts/2026-11-04-my-post.md',
+      publishBranch: 'main',
+      unsaved: false,
+      issues: [],
+      blocking: false,
+      files: ['content/posts/2026-11-04-my-post.md'],
+      diff: '+title: "My Post"\n',
+      steps: ['git fetch origin main', 'git push origin HEAD:main'],
+    };
+
+    const Harness: React.FC<{ publishing?: boolean }> = ({ publishing = false }) => {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Publish…
+          </button>
+          <PublishDialog
+            open={open}
+            title="My Post"
+            slug="my-post"
+            remote="origin"
+            publishBranch="main"
+            plan={plan}
+            loadingPlan={false}
+            publishing={publishing}
+            activeStep={publishing ? 'push' : null}
+            completedSteps={[]}
+            result={null}
+            error={null}
+            onClose={() => setOpen(false)}
+            onConfirm={() => {}}
+          />
+        </div>
+      );
+    };
+
+    const { rerender } = render(<Harness publishing={false} />);
+    const publishBtn = screen.getByRole('button', { name: 'Publish…' });
+    publishBtn.focus();
+    expect(document.activeElement).toBe(publishBtn);
+
+    fireEvent.click(publishBtn);
+
+    const dialog = screen.getByRole('dialog', { name: 'Publish to blog.nacfson.cloud' });
+    expect(dialog.tagName).toBe('DIALOG');
+    expect(dialog).toHaveAttribute('open');
+    expect(dialog).toHaveAttribute('aria-labelledby', 'dlgTitle');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    // While publishing is true, Escape must not close the dialog
+    rerender(<Harness publishing={true} />);
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.getByRole('dialog', { name: 'Publish to blog.nacfson.cloud' })).toHaveAttribute(
+      'open',
+    );
+
+    // Once publishing is false, Escape closes the dialog and restores focus to Publish…
+    rerender(<Harness publishing={false} />);
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(publishBtn);
+  });
+
   it('renders Preview using the production MarkdownDispatcher component', () => {
     const fm: Frontmatter = {
       title: 'Production Renderer Check',

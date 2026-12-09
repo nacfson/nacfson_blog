@@ -1,4 +1,5 @@
 import React from 'react';
+import { ModalDialog } from '@web/components/ModalDialog';
 import { PublishPlan, PublishResult } from '../types';
 
 interface PublishDialogProps {
@@ -73,16 +74,15 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
   const canConfirm = Boolean(plan && !plan.blocking && !publishing && !result && !loadingPlan);
 
   return (
-    <div
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      dismissible={!publishing}
+      ariaLabelledBy="dlgTitle"
       className="modal"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !publishing) {
-          onClose();
-        }
-      }}
+      contentClassName="dialog"
     >
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
-        <div className="dlg-h">
+      <div className="dlg-h">
           <h2 id="dlgTitle">Publish to blog.nacfson.cloud</h2>
           <p id="dlgSub">
             {title || 'Untitled'} · {plan?.path || `content/posts/${slug}.md`}
@@ -223,7 +223,6 @@ export const PublishDialog: React.FC<PublishDialogProps> = ({
             {result ? 'Pushed' : `Push to ${publishBranch}`}
           </button>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 };

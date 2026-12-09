@@ -432,19 +432,17 @@ export const App: React.FC = () => {
     }
   };
 
-  // Global keyboard shortcuts: Ctrl/Cmd+S and Escape
+  // Global keyboard shortcut: Ctrl/Cmd+S
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void handleSave();
-      } else if (e.key === 'Escape' && publishOpen && !publishing) {
-        setPublishOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSave, publishOpen, publishing]);
+  }, [handleSave]);
 
   const effectiveState: DraftState = currentDraft
     ? localDirty

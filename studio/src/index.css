@@ -437,9 +437,28 @@ kbd {
   cursor: default;
 }
 .lint-list li[data-clickable="true"] {
+  display: block;
+  padding: 0;
+}
+.lint-list .lint-row-btn {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  text-align: left;
   cursor: pointer;
 }
-.lint-list li[data-clickable="true"]:hover {
+.lint-list .lint-row-btn:hover {
+  background: var(--s50);
+}
+.lint-list .lint-row-btn:focus-visible {
+  outline: 2px solid var(--s950);
+  outline-offset: -2px;
   background: var(--s50);
 }
 .lint-list .sev {
@@ -487,13 +506,17 @@ kbd {
 }
 
 /* Modal */
-.modal {
-  position: fixed;
-  inset: 0;
+dialog.modal {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+dialog.modal::backdrop {
   background: rgba(12, 10, 9, 0.45);
-  display: grid;
-  place-items: center;
-  z-index: 20;
 }
 .dialog {
   width: min(860px, 94vw);
